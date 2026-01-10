@@ -35,7 +35,7 @@ function DirectoryHeader({
   useEffect(() => {
     async function fetchUser() {
       try {
-        const response = await fetch(`${BASE_URL}/user`, {
+        const response = await fetch(`${BASE_URL}/auth/user`, {
           credentials: "include",
         });
         if (response.ok) {
@@ -73,7 +73,7 @@ function DirectoryHeader({
   // -------------------------------------------
   const handleLogout = async () => {
     try {
-      const response = await fetch(`${BASE_URL}/user/logout`, {
+      const response = await fetch(`${BASE_URL}/auth/user/logout`, {
         method: "POST",
         credentials: "include",
       });
@@ -96,7 +96,7 @@ function DirectoryHeader({
 
   const handleLogoutAll = async () => {
     try {
-      const response = await fetch(`${BASE_URL}/user/logout-all`, {
+      const response = await fetch(`${BASE_URL}/auth/user/logout-all`, {
         method: "POST",
         credentials: "include",
       });

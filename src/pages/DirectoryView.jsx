@@ -1,13 +1,14 @@
 import { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import DirectoryHeader from "./components/DirectoryHeader";
-import CreateDirectoryModal from "./components/CreateDirectoryModal";
-import RenameModal from "./components/RenameModal";
-import DirectoryList from "./components/DirectoryList";
+import DirectoryHeader from "../components/DirectoryHeader";
+import CreateDirectoryModal from "../components/CreateDirectoryModal";
+import RenameModal from "../components/RenameModal";
+import DirectoryList from "../components/DirectoryList";
 import "./DirectoryView.css";
 
 function DirectoryView() {
   const BASE_URL = import.meta.env.VITE_BASE_URL;
+  console.log(BASE_URL)
   const { dirId } = useParams();
   const navigate = useNavigate();
 

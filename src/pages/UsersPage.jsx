@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BASE_URL } from "./components/DirectoryHeader";
+import { BASE_URL } from "../components/DirectoryHeader";
 import { useNavigate } from "react-router-dom";
 import "./UsersPage.css";
 

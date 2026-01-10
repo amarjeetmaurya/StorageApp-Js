@@ -1,0 +1,5 @@
+@import "tailwindcss";
+
+.submit-button {
+  margin-bottom: 0; /* or adjust as needed */
+}
