@@ -104,7 +104,10 @@ export default function Register() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+    <div className="flex min-h-screen border items-center justify-center bg-slate-50 px-4">
+      {/* <div className="border min-h-full " >
+        Custmor Care...
+      </div> */}
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-sm">
         <h1 className="text-center text-2xl font-semibold">
           Create your account
@@ -114,7 +117,7 @@ export default function Register() {
           Start building in seconds
         </p>
 
-        {/* <StepIndicator step={step} /> */}
+        <StepIndicator step={step} />
 
         {/* STEP 1 */}
         {step === 1 && (

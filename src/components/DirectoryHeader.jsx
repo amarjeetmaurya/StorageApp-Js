@@ -1,37 +1,21 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  FaFolderPlus,
-  FaUpload,
-  FaUser,
-  FaSignOutAlt,
-  FaSignInAlt,
-} from "react-icons/fa";
+import { User, LogOut, LogIn, Moon, Sun } from "lucide-react";
 
 export const BASE_URL = import.meta.env.VITE_BASE_URL;
 
-function DirectoryHeader({
-  directoryName,
-  onCreateFolderClick,
-  onUploadFilesClick,
-  fileInputRef,
-  handleFileSelect,
-  disabled = false,
-}) {
-  // Use a constant for the API base URL
-
+function DirectoryHeader() {
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
   const [userName, setUserName] = useState("Guest User");
   const [userEmail, setUserEmail] = useState("guest@example.com");
   const [userPicture, setUserPicture] = useState("");
+  const [isDarkMode, setIsDarkMode] = useState(false);
 
   const userMenuRef = useRef(null);
   const navigate = useNavigate();
 
-  // -------------------------------------------
-  // 1. Fetch user info from /user on mount
-  // -------------------------------------------
+  // Fetch user info from /user on mount
   useEffect(() => {
     async function fetchUser() {
       try {
@@ -40,18 +24,14 @@ function DirectoryHeader({
         });
         if (response.ok) {
           const data = await response.json();
-          // Set user info if logged in
           setUserName(data.name);
           setUserEmail(data.email);
-          // setUserPicture(data.picture);
           setLoggedIn(true);
         } else if (response.status === 401) {
-          // User not logged in
           setUserName("Guest User");
           setUserEmail("guest@example.com");
           setLoggedIn(false);
         } else {
-          // Handle other error statuses if needed
           console.error("Error fetching user info:", response.status);
         }
       } catch (err) {
@@ -61,16 +41,12 @@ function DirectoryHeader({
     fetchUser();
   }, []);
 
-  // -------------------------------------------
-  // 2. Toggle user menu
-  // -------------------------------------------
+  // Toggle user menu
   const handleUserIconClick = () => {
     setShowUserMenu((prev) => !prev);
   };
 
-  // -------------------------------------------
-  // 3. Logout handler
-  // -------------------------------------------
+  // Logout handler
   const handleLogout = async () => {
     try {
       const response = await fetch(`${BASE_URL}/auth/user/logout`, {
@@ -79,7 +55,6 @@ function DirectoryHeader({
       });
       if (response.ok) {
         console.log("Logged out successfully");
-        // Optionally reset local state
         setLoggedIn(false);
         setUserName("Guest User");
         setUserEmail("guest@example.com");
@@ -102,7 +77,6 @@ function DirectoryHeader({
       });
       if (response.ok) {
         console.log("Logged out successfully");
-        // Optionally reset local state
         setLoggedIn(false);
         setUserName("Guest User");
         setUserEmail("guest@example.com");
@@ -117,9 +91,7 @@ function DirectoryHeader({
     }
   };
 
-  // -------------------------------------------
-  // 4. Close menu on outside click
-  // -------------------------------------------
+  // Close menu on outside click
   useEffect(() => {
     function handleDocumentClick(e) {
       if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
@@ -132,91 +104,88 @@ function DirectoryHeader({
     };
   }, []);
 
+  // Placeholder dark mode toggle
+  const toggleDarkMode = () => {
+    setIsDarkMode((prev) => !prev);
+    console.log("Dark mode toggled:", !isDarkMode);
+  };
+
   return (
-    <header className="directory-header">
-      <h1>{directoryName}</h1>
-      <div className="header-links">
-        {/* Create Folder (icon button) */}
+    <header className="fixed top-0 w-full flex items-center justify-end px-8 py-4 bg-white border-b border-gray-200 shadow-sm">
+      <div className="flex items-center gap-3">
+        {/* Dark/Light Mode Toggle */}
         <button
-          className="icon-button"
-          title="Create Folder"
-          onClick={onCreateFolderClick}
-          disabled={disabled}
+          className="p-2.5 rounded-full hover:bg-gray-100 transition-all duration-200 text-gray-600 hover:text-blue-600 hover:shadow-md"
+          title={isDarkMode ? "Light Mode" : "Dark Mode"}
+          onClick={toggleDarkMode}
         >
-          <FaFolderPlus />
+          {isDarkMode ? (
+            <Sun className="w-5 h-5" />
+          ) : (
+            <Moon className="w-5 h-5" />
+          )}
         </button>
-
-        {/* Upload Files (icon button) */}
-        <button
-          className="icon-button"
-          title="Upload Files"
-          onClick={onUploadFilesClick}
-          disabled={disabled}
-        >
-          <FaUpload />
-        </button>
-
-        {/* Hidden file input */}
-        <input
-          ref={fileInputRef}
-          id="file-upload"
-          type="file"
-          style={{ display: "none" }}
-          multiple
-          onChange={handleFileSelect}
-        />
 
         {/* User Icon & Dropdown Menu */}
-        <div className="user-menu-container" ref={userMenuRef}>
+        <div className="relative" ref={userMenuRef}>
           <button
-            className="icon-button"
+            className="flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 hover:shadow-lg hover:shadow-blue-500/30 transition-all duration-200 hover:scale-105"
             title="User Menu"
             onClick={handleUserIconClick}
           >
             {userPicture ? (
-              <img className="userPicture" src={userPicture} alt={userName} />
+              <img 
+                className="w-full h-full rounded-full object-cover" 
+                src={userPicture} 
+                alt={userName} 
+              />
             ) : (
-              <FaUser />
+              <User className="w-5 h-5 text-white" />
             )}
           </button>
 
           {showUserMenu && (
-            <div className="user-menu">
+            <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-2xl border border-gray-200 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
               {loggedIn ? (
                 <>
                   {/* Display name & email if logged in */}
-                  <div className="user-menu-item user-info">
-                    <span className="user-name">{userName}</span>
-                    <span className="user-email">{userEmail}</span>
+                  <div className="px-4 py-3 border-b border-gray-100">
+                    <p className="font-semibold text-gray-900 text-sm truncate">
+                      {userName}
+                    </p>
+                    <p className="text-xs text-gray-500 truncate mt-0.5">
+                      {userEmail}
+                    </p>
                   </div>
-                  <div className="user-menu-divider" />
+                  
                   <div
-                    className="user-menu-item login-btn"
+                    className="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 cursor-pointer transition-colors text-gray-700 hover:text-gray-900"
                     onClick={handleLogout}
                   >
-                    <FaSignOutAlt className="menu-item-icon" />
-                    <span>Logout</span>
+                    <LogOut className="w-4 h-4" />
+                    <span className="text-sm font-medium">Logout</span>
                   </div>
+                  
                   <div
-                    className="user-menu-item login-btn"
+                    className="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 cursor-pointer transition-colors text-gray-700 hover:text-gray-900"
                     onClick={handleLogoutAll}
                   >
-                    <FaSignOutAlt className="menu-item-icon" />
-                    <span>Logout All</span>
+                    <LogOut className="w-4 h-4" />
+                    <span className="text-sm font-medium">Logout All Devices</span>
                   </div>
                 </>
               ) : (
                 <>
                   {/* Show Login if not logged in */}
                   <div
-                    className="user-menu-item login-btn"
+                    className="flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50 cursor-pointer transition-colors text-blue-600 hover:text-blue-700"
                     onClick={() => {
                       navigate("/login");
                       setShowUserMenu(false);
                     }}
                   >
-                    <FaSignInAlt className="menu-item-icon" />
-                    <span>Login</span>
+                    <LogIn className="w-4 h-4" />
+                    <span className="text-sm font-medium">Login</span>
                   </div>
                 </>
               )}
