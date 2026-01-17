@@ -12,7 +12,27 @@ export const loginWithGoogle = async (idToken) => {
 
 export const isAuthenticated = async () => {
   try {
-    const response = await axiosWithoutCreds.get("/user");
+    const response = await axiosWithCreds.get("auth/user");
+    return { success: true, ...response.data };
+  } catch (error) {
+    return error?.response?.data;
+  }
+};
+
+
+export const logout = async () => {
+  try {
+    const response = await axiosWithCreds.post("auth/user/logout");
+    return { success: true, ...response.data };
+  } catch (error) {
+    return error?.response?.data;
+  }
+};
+
+
+export const logoutAll = async () => {
+  try {
+    const response = await axiosWithCreds.post("auth/user/logout-all");
     return { success: true, ...response.data };
   } catch (error) {
     return error?.response?.data;

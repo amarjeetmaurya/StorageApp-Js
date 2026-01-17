@@ -12,7 +12,8 @@ export const AuthProvider = ({ children }) => {
       const res = await isAuthenticated();
       if (res.success) {
         setIsAuth(true);
-        setUser(res.data);
+        setUser(res);
+        console.log(res);
       } else {
         setIsAuth(false);
       }

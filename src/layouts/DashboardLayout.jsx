@@ -1,94 +1,249 @@
-// import { useState } from "react";
-// import { Link, Outlet } from "react-router-dom";
-// import { logout } from "../utils/auth";
+import { useState } from "react";
+import { Outlet, useNavigate } from "react-router-dom";
+import { Folder, Home, Users, Settings, LogOut, Menu, X, ChevronDown } from "lucide-react";
+import { useAuth } from "../contexts/AuthContent";
+import { logout, logoutAll } from "../api/authApi";
+import { useModal } from "../contexts/ModalContext"
 
-// export default function DashboardLayout() {
-//   const [open, setOpen] = useState(false);
+// const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 
-//   function handleLogout() {
-//     logout();
-//     window.location.href = "/";
-//   }
+const DashboardLayout = () => {
+  const { user } = useAuth();
+  
+  const { setIsAuth } = useAuth();
+  const { showModal, showConfirmModal, closeConfirmModal } = useModal();
 
-//   return (
-//     <div className="min-h-screen flex flex-col bg-gray-100">
-//       {/* Header */}
-//       <header className="flex items-center justify-between bg-white border-b px-6 py-4 shadow-sm">
-//         {/* Left side: App name + nav */}
-//         <div className="flex items-center gap-8">
-//           <h1 className="text-xl font-semibold text-gray-800">MyApp</h1>
-//           <nav className="flex gap-6 text-sm font-medium text-gray-600">
-//             <Link to="/dashboard" className="hover:text-blue-600 transition">
-//               Home
-//             </Link>
-//             <Link to="/dashboard/profile" className="hover:text-blue-600 transition">
-//               Profile
-//             </Link>
-//           </nav>
-//         </div>
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
+  const navigate = useNavigate();
 
-//         {/* Right side: profile circle */}
-//         <div className="relative">
-//           <button
-//             onClick={() => setOpen(!open)}
-//             className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-700 font-bold hover:bg-gray-400 transition"
-//           >
-//             A {/* initial or avatar */}
-//           </button>
+  const menuItems = [
+    {
+      id: "files",
+      path: "/",
+      icon: Home,
+      label: "My Drive",
+      roles: ["user", "admin", "owner"],
+    },
+    {
+      id: "users",
+      path: "/users",
+      icon: Users,
+      label: "Users",
+      roles: ["admin", "owner"],
+    },
+    {
+      id: "settings",
+      path: "/settings",
+      icon: Settings,
+      label: "Settings",
+      roles: ["user", "admin", "owner"],
+    },
+  ];
 
-//           {/* Dropdown */}
-//           {open && (
-//             <div className="absolute right-0 mt-2 w-56 pb-2 bg-white border rounded-lg shadow-lg overflow-hidden">
-//               <div className="px-4 py-3 border-b">
-//                 <p className="text-sm font-semibold text-gray-800">Amarjeet</p>
-//                 <p className="text-xs text-gray-500">amarjeet@gmail.com</p>
-//               </div>
-//               <Link
-//                 to="/dashboard/settings"
-//                 className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-//               >
-//                 Settings
-//               </Link>
-//               <Link
-//                 to="/dashboard/account"
-//                 className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-//               >
-//                 Account
-//               </Link>
-//               <button
-//                 onClick={handleLogout}
-//                 className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
-//               >
-//                 Logout
-//               </button>
-//             </div>
-//           )}
-//         </div>
-//       </header>
+  const visibleMenuItems = menuItems.filter((item) =>
+    item.roles.includes(user.role)
+  );
 
-//       {/* Main content */}
-//       <main className="flex-1 p-8">
-//         <Outlet />
-//       </main>
-//     </div>
-//   );
-// }
+  // Logout handler (current device only)
+  const handleLogout = async () => {
+    const res = await logout();
+    console.log(res);
+    if (res.success) {
+      showModal("Success", "Logged out successfully!", "success");
+      setIsAuth(false);
+      setTimeout(() => navigate("/login"), 1500);
+    } else {
+      showModal("Error", "Logout failed", "error");
+    }
+  };
 
+  // Logout from all devices
+  const handleLogoutAll = () => {
+    showConfirmModal(
+      "Logout All Devices",
+      "Are you sure you want to logout from all devices?",
+      async () => {
+        const res = await logoutAll();
+        if (res.success) {
+          showModal("Success", "Logged out from all devices!", "success");
+          setIsAuth(false);
+          setTimeout(() => navigate("/login"), 1000);
+          closeConfirmModal();
+        } else {
+          showModal("Error", "Failed to logout all.", "error");
+        }
+      },
+      "warning"
+    );
+  };
 
-// DashboardLayout.jsx  
-import DirectoryHeader from "../components/DirectoryHeader";
-import { Outlet } from "react-router-dom";
-
-export default function DashboardLayout() {
   return (
-    <div className="flex h-screen">
-      <div className="flex flex-col flex-1">
-        <DirectoryHeader/>
-        {/* <Topbar /> */}
-        {/* <main className="p-4 flex-1 overflow-y-auto"> */}
-          <Outlet /> {/* child route content */}
-        {/* </main> */}
+    <div className="h-screen flex flex-col bg-gray-50">
+      {/* Top Navigation */}
+      <div className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            className="lg:hidden p-2 hover:bg-gray-100 rounded-lg"
+          >
+            <Menu className="w-6 h-6" />
+          </button>
+          <div className="flex items-center gap-2">
+            <div className="p-2 bg-indigo-600 rounded-lg">
+              <Folder className="w-6 h-6 text-white" />
+            </div>
+            <span className="text-xl font-bold text-gray-800 hidden sm:inline">
+              CloudStore
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-gray-100 rounded-full">
+            <span className="text-sm font-medium capitalize">{user.role}</span>
+          </div>
+          
+          {/* User Menu Dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => setShowUserMenu(!showUserMenu)}
+              className="flex items-center gap-2 p-1 hover:bg-gray-100 rounded-lg transition"
+            >
+              <img
+                src={user.picture}
+                alt={user.name}
+                className="w-8 h-8 rounded-full"
+              />
+              <div className="hidden sm:block text-left">
+                <p className="text-sm font-medium">{user.name}</p>
+                <p className="text-xs text-gray-500">{user.email}</p>
+              </div>
+              <ChevronDown className="w-4 h-4 text-gray-600 hidden sm:block" />
+            </button>
+
+            {/* Dropdown Menu */}
+            {showUserMenu && (
+              <>
+                <div
+                  className="fixed inset-0 z-30"
+                  onClick={() => setShowUserMenu(false)}
+                ></div>
+                <div className="absolute right-0 mt-2 w-64 bg-white border border-gray-200 rounded-lg shadow-lg py-2 z-40">
+                  {/* User Info (visible on mobile) */}
+                  <div className="sm:hidden px-4 py-3 border-b border-gray-200">
+                    <p className="text-sm font-medium">{user.name}</p>
+                    <p className="text-xs text-gray-500">{user.email}</p>
+                    <span className="inline-block mt-2 px-2 py-1 bg-gray-100 rounded-full text-xs font-medium capitalize">
+                      {user.role}
+                    </span>
+                  </div>
+
+                  {/* Profile */}
+                  <button
+                    onClick={() => {
+                      navigate("/settings");
+                      setShowUserMenu(false);
+                    }}
+                    className="w-full px-4 py-2 text-left hover:bg-gray-100 flex items-center gap-3 text-sm text-gray-700"
+                  >
+                    <Settings className="w-4 h-4" />
+                    Account Settings
+                  </button>
+
+                  <div className="border-t border-gray-200 my-2"></div>
+
+                  {/* Logout */}
+                  <button
+                    onClick={handleLogout}
+                    className="w-full px-4 py-2 text-left hover:bg-gray-100 flex items-center gap-3 text-sm text-gray-700"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    Logout
+                  </button>
+
+                  {/* Logout All Devices */}
+                  <button
+                    onClick={handleLogoutAll}
+                    className="w-full px-4 py-2 text-left hover:bg-red-50 flex items-center gap-3 text-sm text-red-600"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    Logout All Devices
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-1 overflow-hidden">
+        {/* Sidebar */}
+        <div
+          className={`${
+            sidebarOpen ? "translate-x-0" : "-translate-x-full"
+          } lg:translate-x-0 fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-gray-200 transition-transform duration-300 ease-in-out flex flex-col mt-0`}
+        >
+          <div className="flex items-center justify-between p-4 lg:hidden border-b border-gray-200">
+            <span className="font-bold text-lg">Menu</span>
+            <button
+              onClick={() => setSidebarOpen(false)}
+              className="p-2 hover:bg-gray-100 rounded-lg"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <nav className="flex-1 p-4">
+            <ul className="space-y-2">
+              {visibleMenuItems.map((item) => (
+                <li key={item.id}>
+                  <button
+                    onClick={() => {
+                      navigate(item.path);
+                      setSidebarOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition ${
+                      window.location.pathname === item.path
+                        ? "bg-indigo-50 text-indigo-600"
+                        : "text-gray-700 hover:bg-gray-100"
+                    }`}
+                  >
+                    <item.icon className="w-5 h-5" />
+                    <span className="font-medium">{item.label}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="p-4 border-t border-gray-200">
+            <div className="bg-gray-50 rounded-lg p-4">
+              <p className="text-sm font-medium mb-2">Storage</p>
+              <div className="w-full bg-gray-200 rounded-full h-2 mb-2">
+                <div
+                  className="bg-indigo-600 h-2 rounded-full"
+                  style={{ width: "12.4%" }}
+                ></div>
+              </div>
+              <p className="text-xs text-gray-600">12.4 GB of 100 GB used</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Overlay for mobile */}
+        {sidebarOpen && (
+          <div
+            onClick={() => setSidebarOpen(false)}
+            className="fixed inset-0 bg-gray-500/[.35] z-30 lg:hidden"
+          ></div>
+        )}
+
+        {/* Main Content - This is where child routes render */}
+        <Outlet />
       </div>
     </div>
   );
-}
+};
+
+export default DashboardLayout;

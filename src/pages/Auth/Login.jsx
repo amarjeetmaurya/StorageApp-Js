@@ -1,13 +1,13 @@
 import { useState } from "react";
 import OtpForm from "./OtpForm";
 import StepIndicator from "../../components/Auth/StepIndicator";
-import { Link, useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 import Input from "../../components/Auth/Input";
 import SwitchText from "../../components/Auth/SwitchText";
 
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 export default function Login() {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [otp, setOtp] = useState("");
   const [serverError, setServerError] = useState("");
@@ -23,32 +23,6 @@ export default function Login() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // const handleSubmit = async (e) => {
-  //   e.preventDefault();
-  //   console.log("Login button!!!");
-  //   setServerError("");
-  //   setIsSuccess(false);
-
-  //   try {
-  //     const response = await fetch(`${BASE_URL}/user/login`, {
-  //       method: "POST",
-  //       body: JSON.stringify({ ...formData, otp }),
-  //       headers: { "Content-Type": "application/json" },
-  //     });
-  //     const data = await response.json();
-  //     console.log(data);
-
-  //     if (data.error) {
-  //       setServerError(data.error);
-  //     } else {
-  //       setIsSuccess(true);
-  //       setTimeout(() => navigate("/"), 2000);
-  //     }
-  //   } catch (error) {
-  //     console.error(error);
-  //     setServerError("Something went wrong. Please try again.");
-  //   }
-  // };
 
   const submitCredentials = async (e) => {
     e.preventDefault();

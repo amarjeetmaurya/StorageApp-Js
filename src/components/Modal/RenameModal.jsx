@@ -1,18 +1,26 @@
 import { useEffect, useRef } from "react";
 
-function CreateDirectoryModal({
-  newDirname,
-  setNewDirname,
+function RenameModal({
+  renameType,
+  renameValue,
+  setRenameValue,
   onClose,
-  onCreateDirectory,
+  onRenameSubmit,
 }) {
   const inputRef = useRef(null);
 
+  console.log("hey!!")
   useEffect(() => {
     // Focus and select text only once on mount
     if (inputRef.current) {
       inputRef.current.focus();
-      inputRef.current.select();
+
+      const dotIndex = renameValue.lastIndexOf(".");
+      if (dotIndex > 0) {
+        inputRef.current.setSelectionRange(0, dotIndex);
+      } else {
+        inputRef.current.select();
+      }
     }
 
     // Listen for "Escape" key to close the modal
@@ -42,19 +50,19 @@ function CreateDirectoryModal({
   return (
     <div className="modal-overlay" onClick={handleOverlayClick}>
       <div className="modal-content" onClick={handleContentClick}>
-        <h2>Create a new directory</h2>
-        <form onSubmit={onCreateDirectory}>
+        <h2>Rename {renameType === "file" ? "File" : "Folder"}</h2>
+        <form onSubmit={onRenameSubmit}>
           <input
             ref={inputRef}
             type="text"
             className="modal-input"
-            placeholder="Enter folder name"
-            value={newDirname}
-            onChange={(e) => setNewDirname(e.target.value)}
+            placeholder="Enter new name"
+            value={renameValue}
+            onChange={(e) => setRenameValue(e.target.value)}
           />
           <div className="modal-buttons">
             <button className="primary-button" type="submit">
-              Create
+              Save
             </button>
             <button
               className="secondary-button"
@@ -70,4 +78,4 @@ function CreateDirectoryModal({
   );
 }
 
-export default CreateDirectoryModal;
+export default RenameModal;

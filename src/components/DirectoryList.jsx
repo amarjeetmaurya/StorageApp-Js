@@ -1,12 +1,47 @@
 import DirectoryItem from "./DirectoryItem";
 
+  /**
+   * Decide file icon
+   */
+  function getFileIcon(filename) {
+    const ext = filename.split(".").pop().toLowerCase();
+    switch (ext) {
+      case "pdf":
+        return "pdf";
+      case "png":
+      case "jpg":
+      case "jpeg":
+      case "gif":
+        return "image";
+      case "mp4":
+      case "mov":
+      case "avi":
+        return "video";
+      case "zip":
+      case "rar":
+      case "tar":
+      case "gz":
+        return "archive";
+      case "js":
+      case "jsx":
+      case "ts":
+      case "tsx":
+      case "html":
+      case "css":
+      case "py":
+      case "java":
+        return "code";
+      default:
+        return "alt";
+    }
+  }
+
 function DirectoryList({
   items,
   handleRowClick,
   activeContextMenu,
   contextMenuPos,
   handleContextMenu,
-  getFileIcon,
   isUploading,
   progressMap,
   handleCancelUpload,
@@ -16,7 +51,7 @@ function DirectoryList({
   BASE_URL,
 }) {
   return (
-    <div className="directory-list">
+    <div className="">
       {items.map((item) => {
         const uploadProgress = progressMap[item.id] || 0;
 
