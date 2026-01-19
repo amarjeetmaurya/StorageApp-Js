@@ -1,6 +1,6 @@
 import PublicOnlyRoute from "../components/PublicOnlyRoute";
-import Login from "../pages/Auth/Login";
-import Register from "../pages/Auth/Register";
+import Login from "../pages/AuthPage/Login";
+import Register from "../pages/AuthPage/Register";
 
 export const publicRoutes = [
   {

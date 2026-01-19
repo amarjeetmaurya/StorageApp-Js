@@ -1,6 +1,7 @@
 const BASE_URL = "http://localhost:4000";
 
 export const loginWithGoogle = async (idToken) => {
+  console.log(idToken);
   const response = await fetch(`${BASE_URL}/auth/google`, {
     method: "POST",
     headers: {
@@ -10,5 +11,6 @@ export const loginWithGoogle = async (idToken) => {
     credentials: "include",
   });
   const data = await response.json();
+  console.log(data);
   return data;
 };

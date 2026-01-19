@@ -2,6 +2,7 @@ import ProtectedRoute from "../components/ProtectedRoute";
 import DashboardLayout from "../layouts/DashboardLayout";
 import DirectoryView from "../pages/DirectoryView";
 import SettingsPage from "../pages/SettingsPage";
+import UserManagement from "../pages/UserManagement";
 
 export const protectedRoutes = [
   {
@@ -23,6 +24,10 @@ export const protectedRoutes = [
       {
         path: "settings",
         element: <SettingsPage />,
+      },
+      {
+        path: "users",
+        element: <UserManagement  />,
       },
     ],
   },

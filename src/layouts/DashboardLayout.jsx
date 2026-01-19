@@ -1,16 +1,23 @@
 import { useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
-import { Folder, Home, Users, Settings, LogOut, Menu, X, ChevronDown } from "lucide-react";
+import {
+  Folder,
+  Home,
+  Users,
+  Settings,
+  LogOut,
+  Menu,
+  X,
+  ChevronDown,
+} from "lucide-react";
 import { useAuth } from "../contexts/AuthContent";
 import { logout, logoutAll } from "../api/authApi";
-import { useModal } from "../contexts/ModalContext"
+import { useModal } from "../contexts/ModalContext";
 
 // const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 
 const DashboardLayout = () => {
-  const { user } = useAuth();
-  
-  const { setIsAuth } = useAuth();
+  const { user, setIsAuth } = useAuth();
   const { showModal, showConfirmModal, closeConfirmModal } = useModal();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -42,7 +49,7 @@ const DashboardLayout = () => {
   ];
 
   const visibleMenuItems = menuItems.filter((item) =>
-    item.roles.includes(user.role)
+    item.roles.includes(user.role),
   );
 
   // Logout handler (current device only)
@@ -51,8 +58,10 @@ const DashboardLayout = () => {
     console.log(res);
     if (res.success) {
       showModal("Success", "Logged out successfully!", "success");
-      setIsAuth(false);
-      setTimeout(() => navigate("/login"), 1500);
+      setTimeout(() => {
+        setIsAuth(false);
+        navigate("/login");
+      }, 1500);
     } else {
       showModal("Error", "Logout failed", "error");
     }
@@ -67,14 +76,16 @@ const DashboardLayout = () => {
         const res = await logoutAll();
         if (res.success) {
           showModal("Success", "Logged out from all devices!", "success");
-          setIsAuth(false);
-          setTimeout(() => navigate("/login"), 1000);
+          setTimeout(() => {
+            setIsAuth(false);
+            navigate("/login");
+          }, 1500);
           closeConfirmModal();
         } else {
           showModal("Error", "Failed to logout all.", "error");
         }
       },
-      "warning"
+      "warning",
     );
   };
 
@@ -103,7 +114,7 @@ const DashboardLayout = () => {
           <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-gray-100 rounded-full">
             <span className="text-sm font-medium capitalize">{user.role}</span>
           </div>
-          
+
           {/* User Menu Dropdown */}
           <div className="relative">
             <button
