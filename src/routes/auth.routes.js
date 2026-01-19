@@ -1,35 +1,33 @@
 import express from "express";
 // Controllers 
-import { requestOtpController, verifyOtpController, completeSignupController, loginController, getCurrentUser } from "../controllers/auth.controller.js"; 
+import { loginWithGoogle, requestOtpController, verifyOtpController, completeSignupController, loginController } from "../controllers/auth.controller.js"; 
 // Middlewares 
 import requireOtpSession from "../middlewares/requireOtpSession.js";
-import checkAuth from "../middlewares/authMiddleware.js";
-import { logout, logoutAll } from "../controllers/auth.controller.js";
-
 
 const router = express.Router();
 
+
+// ============== request OTP ===============
 router.post("/otp/request", requestOtpController);
+
+
+// ============== verify OTP ===============
 router.post("/otp/verify", verifyOtpController);
 
+
+// ============== complete signup ============
 router.post(
   "/signup/complete",
   requireOtpSession("SIGNUP"),
   completeSignupController
 );
 
-router.post("/login/start", (req,res,next) => {
-  console.log("hey")
-next();
-},loginController);
 
-router.get("/user", checkAuth, getCurrentUser);
+// ============== login ============
+router.post("/login/start", loginController);
 
-// ================= logout ==================
-router.post("/user/logout", logout);
 
-// ============== logout all =================
-router.post("/user/logout-all", logoutAll);
-
+// ============== login with google ==========
+router.post("/google", loginWithGoogle);
 
 export default router;

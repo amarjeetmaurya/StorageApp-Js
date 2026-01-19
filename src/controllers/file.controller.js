@@ -5,6 +5,7 @@ import { Directory } from "../models/Directory.js";
 import { File } from "../models/File.js";
 
 export const uploadFile = async (req, res, next) => {
+  console.log("hy")
   const parentDirId = req.params.parentDirId || req.user.rootDirId;
   try {
     const parentDirData = await Directory.findOne({
