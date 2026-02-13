@@ -19,7 +19,7 @@ import mongoose from "mongoose";
 
 export async function connectDB() {
   try {
-    await mongoose.connect("mongodb://ogdev:admin@localhost:27017/testDB?authSource=admin&replicaSet=rs0");
+    await mongoose.connect(process.env.DB_URL);
     console.log("✅ Database connected");
   } catch (err) {
     console.error("❌ Database connection error:", err);

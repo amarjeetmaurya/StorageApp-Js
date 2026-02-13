@@ -7,7 +7,7 @@ const otpSchema = new mongoose.Schema(
       required: true,
       lowercase: true,
       trim: true,
-      index: true,
+      index: true, // simple index for fast lookups
     },
     otpHash: {
       type: String,
@@ -21,8 +21,7 @@ const otpSchema = new mongoose.Schema(
     },
     expiresAt: {
       type: Date,
-      required: true,
-      index: { expires: 0 }, // TTL auto-delete
+      required: true, // store the exact expiry timestamp
     },
     attempts: {
       type: Number,
@@ -42,6 +41,7 @@ const otpSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// TTL index: expire documents exactly at expiresAt
 otpSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 const Otp = mongoose.model("Otp", otpSchema);

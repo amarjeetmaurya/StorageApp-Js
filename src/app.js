@@ -8,6 +8,7 @@ import errorHandler from './middlewares/errorHandler.js';
 import cookieParser from "cookie-parser"
 import directoryRoutes from "./routes/directory.routes.js";
 import fileRoutes from "./routes/file.routes.js";
+import userRoutes from "./routes/user.routes.js";
 import checkAuth from "./middlewares/authMiddleware.js";
 
 
@@ -19,7 +20,7 @@ const app = express();
 // app.use(helmet());
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: process.env.CLIENT_URL,
     credentials: true,
   })
 );
@@ -30,6 +31,7 @@ app.use(cookieParser(mySecretKey));
 // Protected Routes
 app.use("/directory", checkAuth, directoryRoutes);
 app.use("/file", checkAuth, fileRoutes);
+app.use("/user", checkAuth, userRoutes);
 
 // Public Routes
 app.use('/auth', authRoutes);

@@ -5,6 +5,7 @@ import { Directory } from "../models/Directory.js";
 import { File } from "../models/File.js";
 
 export const uploadFile = async (req, res, next) => {
+  console.log("hy")
   const parentDirId = req.params.parentDirId || req.user.rootDirId;
   try {
     const parentDirData = await Directory.findOne({
@@ -19,6 +20,7 @@ export const uploadFile = async (req, res, next) => {
 
     const filename = req.headers.filename || "untitled";
     const extension = path.extname(filename);
+    let fileUploadCompleted = false;
 
     const insertedFile = await File.insertOne({
       extension,
@@ -35,7 +37,20 @@ export const uploadFile = async (req, res, next) => {
     req.pipe(writeStream);
 
     req.on("end", async () => {
+      fileUploadCompleted = true;
       return res.status(201).json({ message: "File Uploaded" });
+    });
+
+    req.on("close", async () => {
+      if (!fileUploadCompleted) {
+        try {
+          await insertedFile.deleteOne();
+          await rm(filePath);
+          console.log("file cleaned");
+        } catch (err) {
+          console.error("Error cleaning up aborted upload:", err);
+        }
+      }
     });
 
     req.on("error", async () => {

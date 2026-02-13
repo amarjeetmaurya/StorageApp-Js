@@ -6,7 +6,6 @@ import { hashOtp, verifyHash } from "../utils/hash.js";
 import { OTP_PURPOSES } from "../utils/constants.js";
 // src/services/otp.service.js
 import bcrypt from "bcryptjs";
-import PendingSignup from "../models/PendingSignup.js";
 import { signToken, verifyToken } from "../config/jwt.js"; // import helpers
 import { createOtpSessionToken } from "./otpSession.service.js";
 import HttpError from "../utils/HttpError.js";
@@ -14,7 +13,6 @@ import HttpError from "../utils/HttpError.js";
 
 // =============== (signup flow) ================
 export async function requestOtp({ username, email, password }) {
-  await PendingSignup.create({ username, email, password });
 
   const otp = generateOtp();
   const otpHash = await bcrypt.hash(otp, 10);
