@@ -102,6 +102,7 @@ export const loginWithGoogle = async (req, res, next) => {
   const user = await User.findOne({ email }).select("-__v");
   if (user) {
     const allSessions = await Session.find({ userId: user.id });
+<<<<<<< HEAD
 
     if (allSessions.length >= 2) {
       await allSessions[0].deleteOne();
@@ -211,3 +212,72 @@ export const loginWithGithub = async (req, res, next) => {
   console.log('GitHub User Info:', user);
   res.status(201).json({ message: "Github login hit" });
 }
+=======
+
+    if (allSessions.length >= 2) {
+      await allSessions[0].deleteOne();
+    }
+
+    if (!user.picture.includes("googleusercontent.com")) {
+      user.picture = picture;
+      await user.save();
+    }
+
+    const session = await Session.create({ userId: user._id });
+
+    res.cookie("sid", session.id, {
+      httpOnly: true,
+      signed: true,
+      maxAge: 60 * 1000 * 60 * 24 * 7,
+    });
+
+    return res.json({ message: "logged in" });
+  }
+
+  console.log("User does not exist");
+  const mongooseSession = await mongoose.startSession();
+
+  try {
+    const rootDirId = new Types.ObjectId();
+    const userId = new Types.ObjectId();
+
+    mongooseSession.startTransaction();
+
+    await Directory.insertOne(
+      {
+        _id: rootDirId,
+        name: `root-${email}`,
+        parentDirId: null,
+        userId,
+      },
+      { mongooseSession },
+    );
+
+    await User.insertOne(
+      {
+        _id: userId,
+        username: name, // use username instead of "name" to match schema
+        email,
+        picture,
+        rootDirId,
+        googleId: sub, // store Google’s unique ID
+      },
+      { mongooseSession },
+    );
+
+    const session = await Session.create({ userId: userId });
+
+    res.cookie("sid", session.id, {
+      httpOnly: true,
+      signed: true,
+      maxAge: 60 * 1000 * 60 * 24 * 7,
+    });
+
+    mongooseSession.commitTransaction();
+    res.status(201).json({ message: "account created and logged in" });
+  } catch (err) {
+    mongooseSession.abortTransaction();
+    next(err);
+  }
+};
+>>>>>>> 48919e5d0164543e855841908a1113b5be55d8d8
