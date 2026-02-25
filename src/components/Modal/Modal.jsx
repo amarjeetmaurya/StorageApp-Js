@@ -58,6 +58,7 @@
 
 
 import { Info, CheckCircle2, XCircle, AlertTriangle, X } from "lucide-react";
+import PropTypes from "prop-types";
 
 const Modal = ({ isOpen, onClose, title, children, type = "info" }) => {
   if (!isOpen) return null;
@@ -103,7 +104,9 @@ const Modal = ({ isOpen, onClose, title, children, type = "info" }) => {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className={`flex items-center justify-between px-6 py-4 ${headerBg}`}>
+        <div
+          className={`flex items-center justify-between px-6 py-4 ${headerBg}`}
+        >
           <div className="flex items-center space-x-2">
             <Icon className={`${color} w-6 h-6`} />
             <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
@@ -131,6 +134,14 @@ const Modal = ({ isOpen, onClose, title, children, type = "info" }) => {
       </div>
     </div>
   );
+};
+
+Modal.propTypes = {
+  isOpen: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
+  title: PropTypes.string.isRequired,
+  children: PropTypes.node.isRequired,
+  type: PropTypes.oneOf(["info", "success", "error", "warning"]),
 };
 
 export default Modal;

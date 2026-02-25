@@ -1,4 +1,5 @@
 import { Mail, CheckCircle2 } from "lucide-react";
+import PropTypes from "prop-types";
 
 export default function OtpForm({
   formData,
@@ -43,7 +44,7 @@ export default function OtpForm({
           <Mail className="w-7 h-7 text-white" />
         </div>
         <h1 className="text-2xl font-bold text-slate-900 mb-2">
-          Verify it's you
+          Verify it&#39;s you
         </h1>
         <p className="text-slate-600 text-sm">
           We sent a verification code to
@@ -128,3 +129,21 @@ export default function OtpForm({
     </div>
   );
 }
+
+OtpForm.propTypes = {
+  formData: PropTypes.object.isRequired,
+  otp: PropTypes.string.isRequired,
+  handleOtpChange: PropTypes.func.isRequired,
+  handleOtpKeyDown: PropTypes.func.isRequired,
+  handleSubmit: PropTypes.func.isRequired,
+  serverError: PropTypes.string,
+  isSuccess: PropTypes.bool.isRequired,
+  canResend: PropTypes.bool.isRequired,
+  countdown: PropTypes.number.isRequired,
+  submitCredentials: PropTypes.func.isRequired,
+  setStep: PropTypes.func.isRequired,
+  setOtp: PropTypes.func.isRequired,
+  setCountdown: PropTypes.func.isRequired,
+  setCanResend: PropTypes.func.isRequired,
+  flowType: PropTypes.string.isRequired,
+};

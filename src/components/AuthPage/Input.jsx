@@ -1,5 +1,6 @@
 import { Mail, Lock, User, Eye, EyeOff, X } from "lucide-react";
 import { useState } from "react";
+import PropTypes from 'prop-types';
 
 export default function Input({
   label,
@@ -92,3 +93,15 @@ export default function Input({
     </div>
   );
 }
+
+Input.propTypes = {
+  label: PropTypes.string.isRequired,
+  name: PropTypes.string.isRequired,
+  type: PropTypes.string,
+  value: PropTypes.string.isRequired,
+  onChange: PropTypes.func.isRequired,
+  required: PropTypes.bool,
+  placeholder: PropTypes.string,
+  error: PropTypes.string,
+  withIcon: PropTypes.bool,
+};

@@ -224,7 +224,7 @@ export default function Login() {
                         setServerError(data.error);
                         return;
                       }
-                      navigate("/");
+                      window.location.href = "/";
                     }}
                     width={360}
                     theme="outline"

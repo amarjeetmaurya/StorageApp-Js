@@ -1,5 +1,6 @@
 // SwitchText.jsx
 import { Link } from "react-router-dom";
+import PropTypes from 'prop-types';
 
 export default function SwitchText({ text, link, linkText }) {
   return (
@@ -11,3 +12,9 @@ export default function SwitchText({ text, link, linkText }) {
     </p>
   );
 }
+
+SwitchText.propTypes = {
+  text: PropTypes.string.isRequired,
+  link: PropTypes.string.isRequired,
+  linkText: PropTypes.string.isRequired,
+};
