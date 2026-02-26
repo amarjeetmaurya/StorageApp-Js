@@ -59,6 +59,8 @@ export async function completeSignupController(req, res, next) {
     res.cookie("sid", result.session.id, {
       httpOnly: true,
       signed: true,
+      secure: true, // REQUIRED (HTTPS only)
+      sameSite: "none", // REQUIRED for cross-origin
       maxAge: 1000 * 60 * 60 * 24 * 7,
     });
     res.json({ message: "Signup complete", user: result.user });
@@ -86,6 +88,8 @@ export async function loginController(req, res, next) {
     res.cookie("sid", result.session.id, {
       httpOnly: true,
       signed: true,
+      secure: true, // REQUIRED (HTTPS only)
+      sameSite: "none", // REQUIRED for cross-origin
       maxAge: 1000 * 60 * 60 * 24 * 7,
     });
     res.json({ message: "Signup complete", user: result.user });
@@ -116,6 +120,8 @@ export const loginWithGoogle = async (req, res, next) => {
     res.cookie("sid", session.id, {
       httpOnly: true,
       signed: true,
+      secure: true, // REQUIRED (HTTPS only)
+      sameSite: "none", // REQUIRED for cross-origin
       maxAge: 60 * 1000 * 60 * 24 * 7,
     });
 
@@ -173,108 +179,108 @@ export const loginWithGoogle = async (req, res, next) => {
 export const loginWithGithub = async (req, res, next) => {
   console.log(req.body);
 
-//   const code = process.env.GITHUB_CODE;
-//   const client_id = process.env.GITHUB_CLIENT_ID;
-//   const client_secret = process.env.GITHUB_SECRET;
+  //   const code = process.env.GITHUB_CODE;
+  //   const client_id = process.env.GITHUB_CLIENT_ID;
+  //   const client_secret = process.env.GITHUB_SECRET;
 
-//   // Step 1: Exchange code for access token
-//   const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
-//     method: 'POST',
-//     headers: {
-//       'Accept': 'application/json',
-//       'Content-Type': 'application/json',
-//     },
-//     body: JSON.stringify({
-//       client_id,
-//       client_secret,
-//       code,
-//     }),
-//   });
+  //   // Step 1: Exchange code for access token
+  //   const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
+  //     method: 'POST',
+  //     headers: {
+  //       'Accept': 'application/json',
+  //       'Content-Type': 'application/json',
+  //     },
+  //     body: JSON.stringify({
+  //       client_id,
+  //       client_secret,
+  //       code,
+  //     }),
+  //   });
 
-//   const tokenData = await tokenRes.json();
-//   const accessToken = tokenData.access_token;
+  //   const tokenData = await tokenRes.json();
+  //   const accessToken = tokenData.access_token;
 
-//   if (!accessToken) {
-//     console.error('Failed to get access token:', tokenData);
-//     return;
-//   }
+  //   if (!accessToken) {
+  //     console.error('Failed to get access token:', tokenData);
+  //     return;
+  //   }
 
-//   // Step 2: Fetch user info
-//   const userRes = await fetch('https://api.github.com/user', {
-//     headers: {
-//       Authorization: `token ${accessToken}`,
-//     },
-//   });
+  //   // Step 2: Fetch user info
+  //   const userRes = await fetch('https://api.github.com/user', {
+  //     headers: {
+  //       Authorization: `token ${accessToken}`,
+  //     },
+  //   });
 
-//   const user = await userRes.json();
-//   console.log('GitHub User Info:', user);
-//   res.status(201).json({ message: "Github login hit" });
-// }
+  //   const user = await userRes.json();
+  //   console.log('GitHub User Info:', user);
+  //   res.status(201).json({ message: "Github login hit" });
+  // }
 
-//     if (allSessions.length >= 2) {
-//       await allSessions[0].deleteOne();
-//     }
+  //     if (allSessions.length >= 2) {
+  //       await allSessions[0].deleteOne();
+  //     }
 
-//     if (!user.picture.includes("googleusercontent.com")) {
-//       user.picture = picture;
-//       await user.save();
-//     }
+  //     if (!user.picture.includes("googleusercontent.com")) {
+  //       user.picture = picture;
+  //       await user.save();
+  //     }
 
-//     const session = await Session.create({ userId: user._id });
+  //     const session = await Session.create({ userId: user._id });
 
-//     res.cookie("sid", session.id, {
-//       httpOnly: true,
-//       signed: true,
-//       maxAge: 60 * 1000 * 60 * 24 * 7,
-//     });
+  //     res.cookie("sid", session.id, {
+  //       httpOnly: true,
+  //       signed: true,
+  //       maxAge: 60 * 1000 * 60 * 24 * 7,
+  //     });
 
-//     return res.json({ message: "logged in" });
-//   }
+  //     return res.json({ message: "logged in" });
+  //   }
 
-//   console.log("User does not exist");
-//   const mongooseSession = await mongoose.startSession();
+  //   console.log("User does not exist");
+  //   const mongooseSession = await mongoose.startSession();
 
-//   try {
-//     const rootDirId = new Types.ObjectId();
-//     const userId = new Types.ObjectId();
+  //   try {
+  //     const rootDirId = new Types.ObjectId();
+  //     const userId = new Types.ObjectId();
 
-//     mongooseSession.startTransaction();
+  //     mongooseSession.startTransaction();
 
-//     await Directory.insertOne(
-//       {
-//         _id: rootDirId,
-//         name: `root-${email}`,
-//         parentDirId: null,
-//         userId,
-//       },
-//       { mongooseSession },
-//     );
+  //     await Directory.insertOne(
+  //       {
+  //         _id: rootDirId,
+  //         name: `root-${email}`,
+  //         parentDirId: null,
+  //         userId,
+  //       },
+  //       { mongooseSession },
+  //     );
 
-//     await User.insertOne(
-//       {
-//         _id: userId,
-//         username: name, // use username instead of "name" to match schema
-//         email,
-//         picture,
-//         rootDirId,
-//         googleId: sub, // store Google’s unique ID
-//       },
-//       { mongooseSession },
-//     );
+  //     await User.insertOne(
+  //       {
+  //         _id: userId,
+  //         username: name, // use username instead of "name" to match schema
+  //         email,
+  //         picture,
+  //         rootDirId,
+  //         googleId: sub, // store Google’s unique ID
+  //       },
+  //       { mongooseSession },
+  //     );
 
-//     const session = await Session.create({ userId: userId });
+  //     const session = await Session.create({ userId: userId });
 
-//     res.cookie("sid", session.id, {
-//       httpOnly: true,
-//       signed: true,
-//       maxAge: 60 * 1000 * 60 * 24 * 7,
-//     });
+  //     res.cookie("sid", session.id, {
+  //       httpOnly: true,
+  //       signed: true,
+  //       maxAge: 60 * 1000 * 60 * 24 * 7,
+  //     });
 
-//     mongooseSession.commitTransaction();
-//     res.status(201).json({ message: "account created and logged in" });
-//   } catch (err) {
-//     mongooseSession.abortTransaction();
-//     next(err);
-//   }
-    res.status(201).json({ message: "hey!!" });
+  //     mongooseSession.commitTransaction();
+  //     res.status(201).json({ message: "account created and logged in" });
+  //   } catch (err) {
+  //     mongooseSession.abortTransaction();
+  //     next(err);
+  //   }
+  res.status(201).json({ message: "hey!!" });
 };
