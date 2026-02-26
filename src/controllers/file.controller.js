@@ -4,8 +4,17 @@ import path from "path";
 import { Directory } from "../models/Directory.js";
 import { File } from "../models/File.js";
 
+export async function updateDirectoriesSize(parentId, deltaSize) {
+  while (parentId) {
+    const dir = await Directory.findById(parentId);
+    dir.size += deltaSize;
+    await dir.save();
+    parentId = dir.parentDirId;
+  }
+}
+
 export const uploadFile = async (req, res, next) => {
-  console.log("hy")
+  console.log("hey!!!");
   const parentDirId = req.params.parentDirId || req.user.rootDirId;
   try {
     const parentDirData = await Directory.findOne({
@@ -19,12 +28,24 @@ export const uploadFile = async (req, res, next) => {
     }
 
     const filename = req.headers.filename || "untitled";
+    const filesize = req.headers.filesize;
+    if (filesize > 60 * 1024 * 1024) {
+      console.log("File too large");
+      return res.destroy();
+      // res.header("Connection", "close");
+      // return res.end();
+    }
+
+    // console.log({ filename, filesize });
+    // console.log(typeof filesize);
+    
     const extension = path.extname(filename);
     let fileUploadCompleted = false;
 
     const insertedFile = await File.insertOne({
       extension,
       name: filename,
+      size: filesize,
       parentDirId: parentDirData._id,
       userId: req.user._id,
     });
@@ -32,12 +53,31 @@ export const uploadFile = async (req, res, next) => {
     const fileId = insertedFile.id;
 
     const fullFileName = `${fileId}${extension}`;
+    const filePath = `./storage/${fullFileName}`;
 
-    const writeStream = createWriteStream(`./storage/${fullFileName}`);
-    req.pipe(writeStream);
+    const writeStream = createWriteStream(filePath);
+
+    let totalFileSize = 0;
+    let aborted = false;
+
+    req.on("data", async (chunk) => {
+      if (aborted) return;
+      totalFileSize += chunk.length;
+      if (totalFileSize > filesize) {
+        aborted = true;
+        writeStream.close();
+        await insertedFile.deleteOne();
+        await rm(filePath);
+        return req.destroy();
+      }
+      writeStream.write(chunk);
+    });
+
+    // req.pipe(writeStream);
 
     req.on("end", async () => {
       fileUploadCompleted = true;
+      await updateDirectoriesSize(parentDirId, totalFileSize);
       return res.status(201).json({ message: "File Uploaded" });
     });
 
@@ -117,7 +157,7 @@ export const deleteFile = async (req, res, next) => {
   const file = await File.findOne({
     _id: id,
     userId: req.user._id,
-  }).select("extension");
+  });
 
   if (!file) {
     return res.status(404).json({ error: "File not found!" });
@@ -126,8 +166,55 @@ export const deleteFile = async (req, res, next) => {
   try {
     await rm(`./storage/${id}${file.extension}`);
     await file.deleteOne();
+    await updateDirectoriesSize(file.parentDirId, -file.size);
     return res.status(200).json({ message: "File Deleted Successfully" });
   } catch (err) {
     next(err);
   }
 };
+
+
+// export const uploadInitiate = async (req, res) => {
+//   const parentDirId = req.body.parentDirId || req.user.rootDirId;
+//   try {
+//     const parentDirData = await Directory.findOne({
+//       _id: parentDirId,
+//       userId: req.user._id,
+//     });
+
+//     // Check if parent directory exists
+//     if (!parentDirData) {
+//       return res.status(404).json({ error: "Parent directory not found!" });
+//     }
+
+//     const filename = req.body.name || "untitled";
+//     const filesize = req.body.size;
+
+//     const user = await User.findById(req.user._id);
+//     const rootDir = await Directory.findById(req.user.rootDirId);
+
+//     const remainingSpace = user.maxStorageInBytes - rootDir.size;
+
+//     if (filesize > remainingSpace) {
+//       console.log("File too large");
+//       return res.status(507).json({ error: "Not enough storage." });
+//     }
+
+//     const extension = path.extname(filename);
+//     const insertedFile = await File.insertOne({
+//       extension,
+//       name: filename,
+//       size: filesize,
+//       parentDirId: parentDirData._id,
+//       userId: req.user._id,
+//       isUploading: true,
+//     });
+//     const uploadSignedUrl = await createUploadSignedUrl({
+//       key: `${insertedFile.id}${extension}`,
+//       contentType: req.body.contentType,
+//     });
+//     res.json({ uploadSignedUrl, fileId: insertedFile.id });
+//   } catch (err) {
+//     console.log(err);
+//   }
+// };

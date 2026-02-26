@@ -15,15 +15,22 @@ import checkAuth from "./middlewares/authMiddleware.js";
 const mySecretKey = process.env.SECRET_KEY;
 
 const app = express();
-
 // Global middlewares
 // app.use(helmet());
+// app.use(
+//   cors({
+//     origin: ["http://localhost:5173", "http://10.239.118.162:5173"],
+//     credentials: true,
+//   })
+// );
+
 app.use(
   cors({
     origin: process.env.CLIENT_URL,
     credentials: true,
   })
 );
+
 app.use(express.json());
 // app.use(morgan('dev'));
 app.use(cookieParser(mySecretKey));
@@ -35,6 +42,10 @@ app.use("/user", checkAuth, userRoutes);
 
 // Public Routes
 app.use('/auth', authRoutes);
+
+
+// health
+app.get("/health", (req, res) => res.send("Server is running"));
 
 // Error handler (last middleware)
 app.use(errorHandler);

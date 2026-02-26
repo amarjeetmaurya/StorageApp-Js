@@ -1,6 +1,7 @@
 import { rm } from "fs/promises";
 import {Directory} from "../models/Directory.js";
 import {File} from "../models/File.js";
+import { updateDirectoriesSize } from "./file.controller.js";
 
 export const getDirectory = async (req, res) => {
   const user = req.user;
@@ -79,9 +80,7 @@ export const deleteDirectory = async (req, res, next) => {
     const directoryData = await Directory.findOne({
       _id: id,
       userId: req.user._id,
-    })
-      .select("_id")
-      .lean();
+    }).lean();
 
     if (!directoryData) {
       return res.status(404).json({ error: "Directory not found!" });
@@ -119,6 +118,8 @@ export const deleteDirectory = async (req, res, next) => {
     await Directory.deleteMany({
       _id: { $in: [...directories.map(({ _id }) => _id), id] },
     });
+    await updateDirectoriesSize(directoryData.parentDirId, -directoryData.size);
+
   } catch (err) {
     next(err);
   }

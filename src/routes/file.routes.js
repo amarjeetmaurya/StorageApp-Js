@@ -5,6 +5,7 @@ import {
   getFile,
   renameFile,
   uploadFile,
+  // uploadInitiate
 } from "../controllers/file.controller.js";
 
 const router = express.Router();
@@ -19,5 +20,7 @@ router.get("/:id", getFile);
 router.patch("/:id", renameFile);
 
 router.delete("/:id", deleteFile);
+
+// router.post("/upload/initiate", uploadInitiate);
 
 export default router;
