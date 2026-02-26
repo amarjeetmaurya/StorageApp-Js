@@ -7,7 +7,7 @@ import SwitchText from "../../components/AuthPage/SwitchText";
 import { User, Mail, Lock, CheckCircle2, Github } from "lucide-react";
 import OtpForm from "../../components/AuthPage/OtpForm";
 
-const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
+const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 export default function Register() {
   const navigate = useNavigate();

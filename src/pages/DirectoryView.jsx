@@ -16,7 +16,7 @@ import EmptyState from "../components/DirectoryView/EmptyState";
 import DetailsPopup from "../components/Modal/DetailsPopup";
 import LoadingSkeleton from "../components/LoadingSkeleton";
 
-const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
+const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 const DirectoryView = () => {
   const [view, setView] = useState(() => {
@@ -64,6 +64,7 @@ const DirectoryView = () => {
 
   // ============ Fetch Directory Items ============
   async function getDirectoryItems() {
+    console.log(BASE_URL);
     setLoading(true);
     try {
       const response = await fetch(`${BASE_URL}/directory/${dirId || ""}`, {

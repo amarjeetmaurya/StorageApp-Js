@@ -6,7 +6,7 @@ import Input from "../../components/AuthPage/Input";
 import SwitchText from "../../components/AuthPage/SwitchText";
 import { Github, LogIn } from "lucide-react";
 import OtpForm from "../../components/AuthPage/OtpForm";
-const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
+const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 export default function Login() {
   const navigate = useNavigate();

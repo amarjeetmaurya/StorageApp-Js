@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 
-const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
+const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 export const useFileUpload = (dirId, setFilesList, getDirectoryItems) => {
   const fileInputRef = useRef(null);

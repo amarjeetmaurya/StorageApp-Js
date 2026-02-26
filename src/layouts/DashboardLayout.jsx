@@ -14,7 +14,7 @@ import { useAuth } from "../contexts/AuthContent";
 import { logout, logoutAll } from "../api/authApi";
 import { useModal } from "../contexts/ModalContext";
 
-// const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
+// const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 const DashboardLayout = () => {
   const { user, setIsAuth } = useAuth();
