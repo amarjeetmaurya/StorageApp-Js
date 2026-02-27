@@ -59,8 +59,6 @@ export async function completeSignupController(req, res, next) {
     res.cookie("sid", result.session.id, {
       httpOnly: true,
       signed: true,
-      secure: true, // REQUIRED (HTTPS only)
-      sameSite: "none", // REQUIRED for cross-origin
       maxAge: 1000 * 60 * 60 * 24 * 7,
     });
     res.json({ message: "Signup complete", user: result.user });
@@ -88,8 +86,6 @@ export async function loginController(req, res, next) {
     res.cookie("sid", result.session.id, {
       httpOnly: true,
       signed: true,
-      secure: true, // REQUIRED (HTTPS only)
-      sameSite: "none", // REQUIRED for cross-origin
       maxAge: 1000 * 60 * 60 * 24 * 7,
     });
     res.json({ message: "Signup complete", user: result.user });
@@ -120,8 +116,6 @@ export const loginWithGoogle = async (req, res, next) => {
     res.cookie("sid", session.id, {
       httpOnly: true,
       signed: true,
-      secure: true, // REQUIRED (HTTPS only)
-      sameSite: "none", // REQUIRED for cross-origin
       maxAge: 60 * 1000 * 60 * 24 * 7,
     });
 

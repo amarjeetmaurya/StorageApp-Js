@@ -1,3 +1,4 @@
+import { Directory } from "../models/Directory.js";
 import {
   deleteSessionById,
   deleteAllSessionsForUser,
@@ -31,12 +32,15 @@ export const logoutAll = async (req, res, next) => {
 };
 
 // =============== Get User =================
-export const getCurrentUser = (req, res) => {
+export const getCurrentUser = async (req, res) => {
+  const rootDir = await Directory.findById(req.user.rootDirId).lean();
   res.status(200).json({
     name: req.user.username,
     email: req.user.email,
     picture: req.user.picture,
     role: req.user.role,
+    maxStorageInBytes : req.user.maxStorageInBytes,
+     usedStorageInBytes: rootDir.size
   });
 };
 

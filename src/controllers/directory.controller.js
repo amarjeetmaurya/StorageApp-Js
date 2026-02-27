@@ -1,6 +1,6 @@
 import { rm } from "fs/promises";
-import {Directory} from "../models/Directory.js";
-import {File} from "../models/File.js";
+import { Directory } from "../models/Directory.js";
+import { File } from "../models/File.js";
 import { updateDirectoriesSize } from "./file.controller.js";
 
 export const getDirectory = async (req, res) => {
@@ -30,17 +30,21 @@ export const createDirectory = async (req, res, next) => {
   try {
     const parentDir = await Directory.findOne({
       _id: parentDirId,
-    }).lean();
+      userId: user._id,
+    });
 
-    if (!parentDir)
+    if (!parentDir) {
       return res
         .status(404)
-        .json({ message: "Parent Directory Does not exist!" });
+        .json({ message: "Parent Directory does not exist!" });
+    }
 
-    await Directory.insertOne({
+    // 🚀 Create directory properly
+    await Directory.create({
       name: dirname,
-      parentDirId,
       userId: user._id,
+      parentDirId: parentDir._id,
+      path: [...parentDir.path, parentDir._id],
     });
 
     return res.status(201).json({ message: "Directory Created!" });
@@ -65,7 +69,7 @@ export const renameDirectory = async (req, res, next) => {
         _id: id,
         userId: user._id,
       },
-      { name: newDirName }
+      { name: newDirName },
     );
     res.status(200).json({ message: "Directory Renamed!" });
   } catch (err) {
@@ -119,7 +123,6 @@ export const deleteDirectory = async (req, res, next) => {
       _id: { $in: [...directories.map(({ _id }) => _id), id] },
     });
     await updateDirectoriesSize(directoryData.parentDirId, -directoryData.size);
-
   } catch (err) {
     next(err);
   }

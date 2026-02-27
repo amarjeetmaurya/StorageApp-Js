@@ -50,6 +50,11 @@ const userSchema = new Schema(
       enum: ["user", "admin"],
       default: "user",
     },
+    maxStorageInBytes: {
+      type: Number,
+      required: true,
+      default: (1 * 1024 ** 3)/2,
+    },
   },
   {
     timestamps: true,
