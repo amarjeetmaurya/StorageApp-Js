@@ -13,11 +13,13 @@ import {
 import { useAuth } from "../contexts/AuthContent";
 import { logout, logoutAll } from "../api/authApi";
 import { useModal } from "../contexts/ModalContext";
+import formatSize from "../utils/formatSize";
 
 // const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 const DashboardLayout = () => {
   const { user, setIsAuth } = useAuth();
+  console.log(user);
   const { showModal, showConfirmModal, closeConfirmModal } = useModal();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -234,10 +236,15 @@ const DashboardLayout = () => {
               <div className="w-full bg-gray-200 rounded-full h-2 mb-2">
                 <div
                   className="bg-indigo-600 h-2 rounded-full"
-                  style={{ width: "12.4%" }}
+                  style={{
+                    width: `${(user.usedStorageInBytes / user.maxStorageInBytes) * 100}%`,
+                  }}
                 ></div>
               </div>
-              <p className="text-xs text-gray-600">12.4 GB of 100 GB used</p>
+              <p className="text-xs text-gray-600">
+                {formatSize(user.usedStorageInBytes)} of{" "}
+                {formatSize(user.maxStorageInBytes)} used
+              </p>
             </div>
           </div>
         </div>

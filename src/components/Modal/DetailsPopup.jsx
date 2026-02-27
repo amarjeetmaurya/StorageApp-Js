@@ -1,28 +1,7 @@
 import { useEffect } from "react";
 import PropTypes from 'prop-types';
+import formatSize from "../../utils/formatSize";
 
-export const formatSize = (bytes = 0) => {
-  const KB = 1024;
-  const MB = KB * 1024;
-  const GB = MB * 1024;
-
-  if (bytes >= GB) return (bytes / GB).toFixed(2) + " GB";
-  if (bytes >= MB) return (bytes / MB).toFixed(2) + " MB";
-  if (bytes >= KB) return (bytes / KB).toFixed(2) + " KB";
-  return bytes + " B";
-};
-
-DetailsPopup.propTypes = {
-  item: PropTypes.shape({
-    id: PropTypes.string.isRequired,
-    name: PropTypes.string.isRequired,
-    isDirectory: PropTypes.bool.isRequired,
-    size: PropTypes.number,
-    createdAt: PropTypes.string,
-    updatedAt: PropTypes.string,
-  }),
-  onClose: PropTypes.func.isRequired,
-};
 
 function DetailsPopup({ item, onClose }) {
   
@@ -100,5 +79,18 @@ function DetailsPopup({ item, onClose }) {
     </div>
   );
 }
+
+DetailsPopup.propTypes = {
+  item: PropTypes.shape({
+    id: PropTypes.string.isRequired,
+    name: PropTypes.string.isRequired,
+    isDirectory: PropTypes.bool.isRequired,
+    size: PropTypes.number,
+    createdAt: PropTypes.string,
+    updatedAt: PropTypes.string,
+  }),
+  onClose: PropTypes.func.isRequired,
+};
+
 
 export default DetailsPopup;

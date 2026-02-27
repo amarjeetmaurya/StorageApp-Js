@@ -227,12 +227,13 @@ const DirectoryView = () => {
 
   // ============ Row Click Handler ============
   const handleRowClick = (type, id) => {
-    if (type === "directory") {
-      navigate(`/directory/${id}`);
-    } else {
-      window.location.href = `${BASE_URL}/file/${id}`;
-    }
-  };
+  if (type === "directory") {
+    navigate(`/directory/${id}`);
+  } else {
+    window.open(`${BASE_URL}/file/${id}`, "_blank");
+  }
+};
+
 
   // ============ Delete File ============
   const handleDeleteFile = async (fileId) => {
