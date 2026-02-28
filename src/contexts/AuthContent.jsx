@@ -13,7 +13,7 @@ export const AuthProvider = ({ children }) => {
       if (res.success) {
         setIsAuth(true);
         setUser(res);
-        console.log(res);
+        // console.log(res);
       } else {
         setIsAuth(false);
       }

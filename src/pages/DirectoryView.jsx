@@ -64,7 +64,6 @@ const DirectoryView = () => {
 
   // ============ Fetch Directory Items ============
   async function getDirectoryItems() {
-    console.log(BASE_URL);
     setLoading(true);
     try {
       const response = await fetch(`${BASE_URL}/directory/${dirId || ""}`, {
@@ -74,6 +73,9 @@ const DirectoryView = () => {
       console.log(data);
       setDirectoriesList(data.directories || []);
       setFilesList(data.files || []);
+
+      // 🔥 Build breadcrumb
+      await buildBreadcrumb(data);
     } catch (error) {
       console.error("Error fetching directory:", error);
     } finally {
@@ -86,10 +88,45 @@ const DirectoryView = () => {
     setActiveContextMenu(null);
   }, [dirId]);
 
+  // ================================
+  async function buildBreadcrumb(data) {
+    // console.log(data);
+    // If root (no dirId)
+    if (!dirId) {
+      setBreadcrumb([{ id: null, name: "My Drive" }]);
+      return;
+    }
+      
+
+    let ancestors = [];
+
+    if (data.path?.length) {
+      const res = await fetch(`${BASE_URL}/directory/ancestors`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: data.path }),
+      });
+
+      ancestors = await res.json();
+      console.log(ancestors)
+    }
+
+    const fullBreadcrumb = [
+      ...ancestors.map((a) => ({
+        id: a._id,
+        name: a.name,
+      })),
+      { id: data._id, name: data.name },
+    ];
+
+    setBreadcrumb(fullBreadcrumb);
+  }
+
   // ============ File Upload ============
   function handleFileSelect(e) {
     const selectedFiles = Array.from(e.target.files);
-    console.log(selectedFiles);
+    // console.log(selectedFiles);
 
     if (selectedFiles.length === 0) return;
 
@@ -106,7 +143,7 @@ const DirectoryView = () => {
       };
     });
 
-    console.log(newItems);
+    // console.log(newItems);
 
     // Initialize progress for each item
     newItems.forEach((item) => {
@@ -227,13 +264,12 @@ const DirectoryView = () => {
 
   // ============ Row Click Handler ============
   const handleRowClick = (type, id) => {
-  if (type === "directory") {
-    navigate(`/directory/${id}`);
-  } else {
-    window.open(`${BASE_URL}/file/${id}`, "_blank");
-  }
-};
-
+    if (type === "directory") {
+      navigate(`/directory/${id}`);
+    } else {
+      window.open(`${BASE_URL}/file/${id}`, "_blank");
+    }
+  };
 
   // ============ Delete File ============
   const handleDeleteFile = async (fileId) => {
@@ -360,7 +396,7 @@ const DirectoryView = () => {
         if (data.error) errMsg = data.error;
       } catch (error) {
         // If JSON parsing fails, default errMsg stays
-        console.log("error: ", error)
+        console.log("error: ", error);
       }
       throw new Error(errMsg);
     }
@@ -505,7 +541,6 @@ const DirectoryView = () => {
         )}
 
         {/* <DetailsPopup /> */}
-        {console.log(detailsItem)}
         {detailsItem && (
           <DetailsPopup
             item={detailsItem}

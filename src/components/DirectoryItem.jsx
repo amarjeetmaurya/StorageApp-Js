@@ -52,7 +52,6 @@ function DirectoryItem({
     }
   }
 
-
   // Format date
   const formatDate = (dateString) => {
     if (!dateString) return "Recently";
@@ -220,7 +219,7 @@ function DirectoryItem({
             </div>
             <div className="flex items-center gap-4 mt-1">
               {!item.isDirectory && item.size && (
-                <span className="text-sm text-gray-500">{item.size}</span>
+                <span className="text-sm text-gray-500">{formatSize(item.size)}</span>
               )}
               <span className="text-sm text-gray-400">
                 {formatDate(item.modifiedAt)}
