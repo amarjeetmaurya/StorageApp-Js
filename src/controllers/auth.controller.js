@@ -42,6 +42,7 @@ export async function requestOtpController(req, res, next) {
 
 // ============== verify OTP ===============
 export async function verifyOtpController(req, res, next) {
+  // console.log(req.body);
   try {
     const { email, otp } = req.body;
     const result = await verifyOtp({ email, otp });
@@ -59,6 +60,8 @@ export async function completeSignupController(req, res, next) {
     res.cookie("sid", result.session.id, {
       httpOnly: true,
       signed: true,
+      secure: true,
+      sameSite: "none",
       maxAge: 1000 * 60 * 60 * 24 * 7,
     });
     res.json({ message: "Signup complete", user: result.user });
@@ -86,6 +89,8 @@ export async function loginController(req, res, next) {
     res.cookie("sid", result.session.id, {
       httpOnly: true,
       signed: true,
+      secure: true,
+      sameSite: "none",
       maxAge: 1000 * 60 * 60 * 24 * 7,
     });
     res.json({ message: "Signup complete", user: result.user });
@@ -116,6 +121,8 @@ export const loginWithGoogle = async (req, res, next) => {
     res.cookie("sid", session.id, {
       httpOnly: true,
       signed: true,
+      secure: true,
+      sameSite: "none",
       maxAge: 60 * 1000 * 60 * 24 * 7,
     });
 

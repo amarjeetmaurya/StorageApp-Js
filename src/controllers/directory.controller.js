@@ -2,6 +2,7 @@ import { rm } from "fs/promises";
 import { Directory } from "../models/Directory.js";
 import { File } from "../models/File.js";
 import { updateDirectoriesSize } from "./file.controller.js";
+import mongoose from "mongoose";
 
 export const getDirectory = async (req, res) => {
   const user = req.user;
@@ -128,3 +129,37 @@ export const deleteDirectory = async (req, res, next) => {
   }
   return res.json({ message: "Files deleted successfully" });
 };
+
+
+export const ancestorsHandler = async (req, res) => {
+  // console.log("->  ", req.body);
+  try {
+    const userId = req.user._id;
+    const { ids } = req.body;
+
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return res.json([]);
+    }
+
+    //   // Convert string IDs to ObjectId safely
+    const objectIds = ids.map((id) => new mongoose.Types.ObjectId(id));
+
+    // Fetch only user's directories
+    const ancestors = await Directory.find({
+      _id: { $in: objectIds },
+      userId: userId,
+    }).select("_id name");
+
+    // 🔥 Preserve original order from `path`
+    const orderedAncestors = ids
+      .map((id) => ancestors.find((a) => a._id.toString() === id))
+      .filter(Boolean); // remove undefined if any
+
+    if (orderedAncestors.length && orderedAncestors[0].name.startsWith("root")) {
+      orderedAncestors[0].name = "My Drive";
+    }
+    return res.json(orderedAncestors);
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+}

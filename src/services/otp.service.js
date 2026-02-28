@@ -15,8 +15,8 @@ import HttpError from "../utils/HttpError.js";
 export async function requestOtp({ username, email, password }) {
 
   const otp = generateOtp();
-  // const otpHash = await bcrypt.hash(otp, 10);
-  const otpHash = otp;
+  const otpHash = await bcrypt.hash(otp, 10);
+  // const otpHash = otp;
 
   // Save OTP record
   await Otp.create({
