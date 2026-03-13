@@ -43,7 +43,6 @@ app.use("/user", checkAuth, userRoutes);
 // Public Routes
 app.use('/auth', authRoutes);
 
-
 // health
 app.get("/health", (req, res) => res.send("Server is running"));
 

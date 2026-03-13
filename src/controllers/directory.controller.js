@@ -3,6 +3,7 @@ import { Directory } from "../models/Directory.js";
 import { File } from "../models/File.js";
 import { updateDirectoriesSize } from "./file.controller.js";
 import mongoose from "mongoose";
+import { deleteS3Files } from "../config/s3.js";
 
 export const getDirectory = async (req, res) => {
   const user = req.user;
@@ -78,57 +79,57 @@ export const renameDirectory = async (req, res, next) => {
   }
 };
 
-export const deleteDirectory = async (req, res, next) => {
-  const { id } = req.params;
+// export const deleteDirectory = async (req, res, next) => {
+//   const { id } = req.params;
 
-  try {
-    const directoryData = await Directory.findOne({
-      _id: id,
-      userId: req.user._id,
-    }).lean();
+//   try {
+//     const directoryData = await Directory.findOne({
+//       _id: id,
+//       userId: req.user._id,
+//     }).lean();
 
-    if (!directoryData) {
-      return res.status(404).json({ error: "Directory not found!" });
-    }
+//     if (!directoryData) {
+//       return res.status(404).json({ error: "Directory not found!" });
+//     }
 
-    async function getDirectoryContents(id) {
-      let files = await File.find({ parentDirId: id })
-        .select("extension")
-        .lean();
-      let directories = await Directory.find({ parentDirId: id })
-        .select("_id")
-        .lean();
+//     async function getDirectoryContents(id) {
+//       let files = await File.find({ parentDirId: id })
+//         .select("extension")
+//         .lean();
+//       let directories = await Directory.find({ parentDirId: id })
+//         .select("_id")
+//         .lean();
 
-      for (const { _id } of directories) {
-        const { files: childFiles, directories: childDirectories } =
-          await getDirectoryContents(_id);
+//       for (const { _id } of directories) {
+//         const { files: childFiles, directories: childDirectories } =
+//           await getDirectoryContents(_id);
 
-        files = [...files, ...childFiles];
-        directories = [...directories, ...childDirectories];
-      }
+//         files = [...files, ...childFiles];
+//         directories = [...directories, ...childDirectories];
+//       }
 
-      return { files, directories };
-    }
+//       return { files, directories };
+//     }
 
-    const { files, directories } = await getDirectoryContents(id);
+//     const { files, directories } = await getDirectoryContents(id);
 
-    for (const { _id, extension } of files) {
-      await rm(`./storage/${_id.toString()}${extension}`);
-    }
+//     for (const { _id, extension } of files) {
+//       await rm(`./storage/${_id.toString()}${extension}`);
+//     }
 
-    await File.deleteMany({
-      _id: { $in: files.map(({ _id }) => _id) },
-    });
+//     await File.deleteMany({
+//       _id: { $in: files.map(({ _id }) => _id) },
+//     });
 
-    await Directory.deleteMany({
-      _id: { $in: [...directories.map(({ _id }) => _id), id] },
-    });
-    await updateDirectoriesSize(directoryData.parentDirId, -directoryData.size);
-  } catch (err) {
-    next(err);
-  }
-  return res.json({ message: "Files deleted successfully" });
-};
+//     await Directory.deleteMany({
+//       _id: { $in: [...directories.map(({ _id }) => _id), id] },
+//     });
+//     await updateDirectoriesSize(directoryData.parentDirId, -directoryData.size);
+//   } catch (err) {
+//     next(err);
+//   }
+//   return res.json({ message: "Files deleted successfully" });
+// };
 
 
 export const ancestorsHandler = async (req, res) => {
@@ -163,3 +164,63 @@ export const ancestorsHandler = async (req, res) => {
     return res.status(500).json({ error: err.message });
   }
 }
+
+
+export const deleteDirectory = async (req, res, next) => {
+  const { id } = req.params;
+
+  try {
+    const directoryData = await Directory.findOne({
+      _id: id,
+      userId: req.user._id,
+    }).lean();
+
+    if (!directoryData) {
+      return res.status(404).json({ error: "Directory not found!" });
+    }
+
+    async function getDirectoryContents(id) {
+      let files = await File.find({ parentDirId: id })
+        .select("extension")
+        .lean();
+      let directories = await Directory.find({ parentDirId: id })
+        .select("_id")
+        .lean();
+
+      for (const { _id } of directories) {
+        const { files: childFiles, directories: childDirectories } =
+          await getDirectoryContents(_id);
+
+        files = [...files, ...childFiles];
+        directories = [...directories, ...childDirectories];
+      }
+
+      return { files, directories };
+    }
+
+    const { files, directories } = await getDirectoryContents(id);
+
+    const keys = files.map(({ _id, extension }) => ({
+      Key: `${_id}${extension}`,
+    }));
+
+    console.log(keys);
+
+    const response = await deleteS3Files(keys);
+
+    console.log(response);
+
+    await File.deleteMany({
+      _id: { $in: files.map(({ _id }) => _id) },
+    });
+
+    await Directory.deleteMany({
+      _id: { $in: [...directories.map(({ _id }) => _id), id] },
+    });
+
+    // await updateDirectoriesSize(directoryData.parentDirId, -directoryData.size);
+  } catch (err) {
+    next(err);
+  }
+  return res.json({ message: "Files deleted successfully" });
+};
