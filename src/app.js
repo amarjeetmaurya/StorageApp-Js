@@ -35,6 +35,11 @@ app.use(express.json());
 // app.use(morgan('dev'));
 app.use(cookieParser(mySecretKey));
 
+app.get("/", (req, res) => {
+  res.json({sucess : "Hello from server!!"})
+})
+
+
 // Protected Routes
 app.use("/directory", checkAuth, directoryRoutes);
 app.use("/file", checkAuth, fileRoutes);
