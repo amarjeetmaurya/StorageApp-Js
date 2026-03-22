@@ -15,15 +15,8 @@ import checkAuth from "./middlewares/authMiddleware.js";
 const mySecretKey = process.env.SECRET_KEY;
 
 const app = express();
-// Global middlewares
-// app.use(helmet());
-// app.use(
-//   cors({
-//     origin: ["http://localhost:5173", "http://10.239.118.162:5173"],
-//     credentials: true,
-//   })
-// );
 
+console.log(process.env.CLIENT_URL)
 app.use(
   cors({
     origin: process.env.CLIENT_URL,
@@ -32,7 +25,6 @@ app.use(
 );
 
 app.use(express.json());
-// app.use(morgan('dev'));
 app.use(cookieParser(mySecretKey));
 
 app.get("/", (req, res) => {

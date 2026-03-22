@@ -16,7 +16,7 @@ export async function updateDirectoriesSize(parentId, deltaSize) {
 }
 
 export const uploadFile = async (req, res, next) => {
-  console.log("hey!!!");
+  // console.log("hey!!!");
   const parentDirId = req.params.parentDirId || req.user.rootDirId;
   try {
     const parentDirData = await Directory.findOne({

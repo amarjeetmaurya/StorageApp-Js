@@ -1,6 +1,5 @@
-import bcrypt from "bcryptjs";
+import bcrypt from "bcrypt";
 import User from "../models/User.js";
-import { signToken } from "../config/jwt.js";
 import { Session } from "../models/Session.js";
 
 export async function loginService(email, password) {

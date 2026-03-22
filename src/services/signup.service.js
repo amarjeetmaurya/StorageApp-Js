@@ -1,7 +1,7 @@
 // src/services/signup.service.js
 import PendingSignup from "../models/PendingSignup.js";
 import User from "../models/User.js";
-import bcrypt from "bcryptjs";
+import bcrypt from "bcrypt";
 import { Directory } from "../models/Directory.js";
 import mongoose, { Types } from "mongoose";
 import { Session } from "../models/Session.js";

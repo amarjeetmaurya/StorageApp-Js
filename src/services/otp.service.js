@@ -1,28 +1,21 @@
 // src/services/otp.service.js
 import Otp from "../models/Otp.js";
 import generateOtp from "../utils/generateOtp.js";
-import { sendOtpEmail } from "../utils/email.js";
-import { hashOtp, verifyHash } from "../utils/hash.js";
-import { OTP_PURPOSES } from "../utils/constants.js";
-// src/services/otp.service.js
-import bcrypt from "bcryptjs";
-import { signToken, verifyToken } from "../config/jwt.js"; // import helpers
+import bcrypt from "bcrypt";
 import { createOtpSessionToken } from "./otpSession.service.js";
 import HttpError from "../utils/HttpError.js";
 
 
 // =============== (signup flow) ================
-export async function requestOtp({ username, email, password }) {
-
+export async function requestOtp({ email, purpose }) {
   const otp = generateOtp();
   const otpHash = await bcrypt.hash(otp, 10);
-  // const otpHash = otp;
 
   // Save OTP record
   await Otp.create({
     email,
     otpHash,
-    purpose: "SIGNUP",
+    purpose,
     expiresAt: new Date(Date.now() + 5 * 60 * 1000), // 5 min expiry
     attempts: 0,
     maxAttempts: 3,
@@ -33,6 +26,7 @@ export async function requestOtp({ username, email, password }) {
   console.log(`OTP for ${email}: ${otp}`);
   return { message: "OTP sent", email };
 }
+
 
 // =============== Verify OTP ================
 export async function verifyOtp({ email, otp }) {
