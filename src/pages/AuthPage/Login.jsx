@@ -1,11 +1,10 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { GoogleLogin } from "@react-oauth/google";
-import { loginWithGoogle } from "../../api/loginWithGoogle";
 import Input from "../../components/AuthPage/Input";
 import SwitchText from "../../components/AuthPage/SwitchText";
-import { Github, LogIn } from "lucide-react";
+import { LogIn } from "lucide-react";
 import OtpForm from "../../components/AuthPage/OtpForm";
+import { SocialLogin } from "../../components/AuthPage/SocialLogin";
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 export default function Login() {
@@ -130,13 +129,13 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-[440px]">
+    <div className="min-h-screen bg-linear-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center p-4">
+      <div className="w-full max-w-110">
         {/* STEP 1 - Login Form */}
         {step === 1 && (
           <div className="bg-white rounded-xl shadow-lg border border-slate-200 p-8">
             <div className="mb-6">
-              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center mb-4">
+              <div className="w-12 h-12 bg-linear-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center mb-4">
                 <LogIn className="w-6 h-6 text-white" />
               </div>
               <h1 className="text-2xl font-bold text-slate-900 mb-2">
@@ -213,36 +212,7 @@ export default function Login() {
                 </div>
               </div>
 
-              <div className="mt-6 space-y-3">
-                <div className="flex justify-center">
-                  <GoogleLogin
-                    onSuccess={async (credentialResponse) => {
-                      const data = await loginWithGoogle(
-                        credentialResponse.credential,
-                      );
-                      if (data.error) {
-                        setServerError(data.error);
-                        return;
-                      }
-                      window.location.href = "/";
-                    }}
-                    width={360}
-                    theme="outline"
-                    text="continue_with"
-                    onError={() => {
-                      setServerError("Google login failed");
-                    }}
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors text-sm font-medium text-slate-700"
-                >
-                  <Github className="w-5 h-5" />
-                  Continue with GitHub
-                </button>
-              </div>
+              <SocialLogin setServerError={setServerError} />
             </div>
 
             <div className="mt-6">

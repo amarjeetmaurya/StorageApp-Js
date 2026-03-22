@@ -15,8 +15,10 @@ import ProcessBox from "../components/ProcessContainer/ProcessBox";
 import EmptyState from "../components/DirectoryView/EmptyState";
 import DetailsPopup from "../components/Modal/DetailsPopup";
 import LoadingSkeleton from "../components/LoadingSkeleton";
+import { uploadInitiate, uploadComplete } from "../api/fileApi";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
+console.log(BASE_URL);
 
 const DirectoryView = () => {
   const [view, setView] = useState(() => {
@@ -62,6 +64,18 @@ const DirectoryView = () => {
     }
   }, [detailsItem]);
 
+  const loadDirectory = async () => {
+    try {
+      const data = await getDirectoryItems(dirId);
+      // setDirectoryName(dirId ? data.name : "My Drive");
+      setDirectoriesList([...data.directories].reverse());
+      setFilesList([...data.files].reverse());
+    } catch (err) {
+      if (err.response?.status === 401) navigate("/login");
+      else setErrorMessage(err.response?.data?.error || err.message);
+    }
+  };
+
   // ============ Fetch Directory Items ============
   async function getDirectoryItems() {
     setLoading(true);
@@ -85,18 +99,16 @@ const DirectoryView = () => {
 
   useEffect(() => {
     getDirectoryItems();
+    loadDirectory();
     setActiveContextMenu(null);
   }, [dirId]);
 
   // ================================
   async function buildBreadcrumb(data) {
-    // console.log(data);
-    // If root (no dirId)
     if (!dirId) {
       setBreadcrumb([{ id: null, name: "My Drive" }]);
       return;
     }
-      
 
     let ancestors = [];
 
@@ -109,7 +121,7 @@ const DirectoryView = () => {
       });
 
       ancestors = await res.json();
-      console.log(ancestors)
+      console.log(ancestors);
     }
 
     const fullBreadcrumb = [
@@ -123,143 +135,93 @@ const DirectoryView = () => {
     setBreadcrumb(fullBreadcrumb);
   }
 
-  // ============ File Upload ============
-  function handleFileSelect(e) {
-    const selectedFiles = Array.from(e.target.files);
-    // console.log(selectedFiles);
+  // Single-file upload state
+  const [uploadItem, setUploadItem] = useState(null); // { id, file, name, size, progress, isUploading }
+  const xhrRef = useRef(null);
+  // File Upload
+  async function handleFileSelect(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-    if (selectedFiles.length === 0) return;
-
-    // Build upload items with temp IDs
-    const newItems = selectedFiles.map((file) => {
-      const tempId = `temp-${Date.now()}-${Math.random()}`;
-      return {
-        file,
-        name: file.name,
-        size: file.size,
-        id: tempId,
-        isUploading: false,
-        isDirectory: false,
-      };
-    });
-
-    // console.log(newItems);
-
-    // Initialize progress for each item
-    newItems.forEach((item) => {
-      setProgress((prev) => ({ ...prev, [item.id]: 0 }));
-    });
-
-    // Add to upload queue
-    setUploadQueue((prev) => [...prev, ...newItems]);
-
-    // Clear file input
-    e.target.value = "";
-
-    // Start uploading if not already
-    if (!isUploading) {
-      setIsUploading(true);
-      processUploadQueue([...uploadQueue, ...newItems]);
-    }
-  }
-
-  // ============ Process Upload Queue ============
-  function processUploadQueue(queue) {
-    if (queue.length === 0) {
-      setIsUploading(false);
-      setUploadQueue([]);
-      // Refresh directory after all uploads complete
-      setTimeout(() => {
-        getDirectoryItems();
-      }, 1000);
+    if (uploadItem?.isUploading) {
+      setErrorMessage("An upload is already in progress. Please wait.");
+      setTimeout(() => setErrorMessage(""), 3000);
+      e.target.value = "";
       return;
     }
 
-    const [currentItem, ...restQueue] = queue;
+    const tempItem = {
+      file,
+      name: file.name,
+      size: file.size,
+      id: `temp-${Date.now()}`,
+      isUploading: true,
+      progress: 0,
+    };
 
-    // Mark as uploading
-    setUploadQueue((prev) =>
-      prev.map((item) =>
-        item.id === currentItem.id ? { ...item, isUploading: true } : item,
-      ),
-    );
-
-    // Create XHR request
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", `${BASE_URL}/file/${dirId || ""}`, true);
-    xhr.withCredentials = true;
-    console.log(currentItem);
-    xhr.setRequestHeader("filename", currentItem.name);
-    xhr.setRequestHeader("fileSize", currentItem.size);
-
-    // Track upload progress
-    xhr.upload.addEventListener("progress", (evt) => {
-      if (evt.lengthComputable) {
-        const uploadProgress = (evt.loaded / evt.total) * 100;
-        setProgress((prev) => ({ ...prev, [currentItem.id]: uploadProgress }));
-      }
+    const data = await uploadInitiate({
+      name: file.name,
+      size: file.size,
+      contentType: file.type,
+      parentDirId: dirId,
     });
 
-    // On upload complete
-    xhr.addEventListener("load", () => {
-      if (xhr.status === 200 || xhr.status === 201) {
-        // Mark as 100% complete
-        setProgress((prev) => ({ ...prev, [currentItem.id]: 100 }));
+    const { uploadSignedUrl, fileId } = data;
 
-        // Remove from upload queue after a delay (to show completion)
-        setTimeout(() => {
-          setUploadQueue((prev) =>
-            prev.filter((item) => item.id !== currentItem.id),
-          );
-          setProgress((prev) => {
-            const { [currentItem.id]: _, ...rest } = prev;
-            return rest;
-          });
-        }, 2000);
-      }
+    // Optimistically show the file in the list
+    setFilesList((prev) => [tempItem, ...prev]);
+    setUploadItem(tempItem);
+    e.target.value = "";
 
-      // Process next item
-      processUploadQueue(restQueue);
-    });
-
-    // On error
-    xhr.addEventListener("error", () => {
-      console.error("Upload failed for:", currentItem.name);
-      // Remove failed upload
-      handleCancelUpload(currentItem.id);
-      // Continue with rest
-      processUploadQueue(restQueue);
-    });
-
-    // Store XHR for cancellation
-    setUploadXhrMap((prev) => ({ ...prev, [currentItem.id]: xhr }));
-
-    // Send file
-    xhr.send(currentItem.file);
+    startUpload({ item: tempItem, uploadUrl: uploadSignedUrl, fileId });
   }
 
-  // ============ Cancel Upload ============
+  function startUpload({ item, uploadUrl, fileId }) {
+    const xhr = new XMLHttpRequest();
+    xhrRef.current = xhr;
+    xhr.withCredentials = true;
+
+    xhr.open("PUT", uploadUrl);
+
+    xhr.upload.addEventListener("progress", (evt) => {
+      if (evt.lengthComputable) {
+        const progress = (evt.loaded / evt.total) * 100;
+        setUploadItem((prev) => (prev ? { ...prev, progress } : prev));
+      }
+    });
+
+    xhr.onload = async () => {
+      if (xhr.status === 200) {
+        const fileUploadResponse = await uploadComplete(fileId);
+        console.log(fileUploadResponse);
+      } else {
+        console.log(xhr.response);
+        console.log(xhr.responseText);
+        setErrorMessage("File not uploaded");
+        setTimeout(() => setErrorMessage(""), 3000);
+      }
+      setUploadItem(null);
+      loadDirectory();
+    };
+
+    xhr.onerror = () => {
+      setErrorMessage("Something went wrong!");
+      // Remove temp item from the list
+      setFilesList((prev) => prev.filter((f) => f.id !== item.id));
+      setUploadItem(null);
+      setTimeout(() => setErrorMessage(""), 3000);
+    };
+
+    xhr.send(item.file);
+  }
+
   function handleCancelUpload(tempId) {
-    const xhr = uploadXhrMap[tempId];
-    if (xhr) {
-      xhr.abort();
+    if (uploadItem && uploadItem.id === tempId && xhrRef.current) {
+      xhrRef.current.abort();
     }
-
-    // Remove from queue
-    setUploadQueue((prev) => prev.filter((item) => item.id !== tempId));
-
-    // Remove progress
-    setProgress((prev) => {
-      const { [tempId]: _, ...rest } = prev;
-      return rest;
-    });
-
-    // Remove XHR reference
-    setUploadXhrMap((prev) => {
-      const copy = { ...prev };
-      delete copy[tempId];
-      return copy;
-    });
+    // Remove temp item and reset state
+    setFilesList((prev) => prev.filter((f) => f.id !== tempId));
+    setUploadItem(null);
   }
 
   // ============ Row Click Handler ============

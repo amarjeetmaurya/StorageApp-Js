@@ -1,16 +1,15 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { GoogleLogin } from "@react-oauth/google";
-import { loginWithGoogle } from "../../api/loginWithGoogle";
+// import { useNavigate } from "react-router-dom";
 import Input from "../../components/AuthPage/Input";
 import SwitchText from "../../components/AuthPage/SwitchText";
-import { User, Mail, Lock, CheckCircle2, Github } from "lucide-react";
+import { User, CheckCircle2, } from "lucide-react";
 import OtpForm from "../../components/AuthPage/OtpForm";
+import { SocialLogin } from "../../components/AuthPage/SocialLogin";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 export default function Register() {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [serverError, setServerError] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
@@ -152,13 +151,13 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-[440px]">
+    <div className="min-h-screen bg-linear-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center p-4">
+      <div className="w-full max-w-110">
         {/* STEP 1 - Registration */}
         {step === 1 && (
           <div className="bg-white rounded-xl shadow-lg border border-slate-200 p-8">
             <div className="mb-6">
-              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center mb-4">
+              <div className="w-12 h-12 bg-linear-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center mb-4">
                 <User className="w-6 h-6 text-white" />
               </div>
               <h1 className="text-2xl font-bold text-slate-900 mb-2">
@@ -202,7 +201,7 @@ export default function Register() {
                 <button
                   type="button"
                   onClick={() => setAgreedToTerms(!agreedToTerms)}
-                  className={`mt-0.5 flex-shrink-0 w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${
+                  className={`mt-0.5 shrink-0 w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${
                     agreedToTerms
                       ? "bg-blue-600 border-blue-600"
                       : "border-slate-300 hover:border-blue-400"
@@ -238,7 +237,7 @@ export default function Register() {
 
               <button
                 type="submit"
-                className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium py-2.5 rounded-lg transition-all shadow-lg shadow-blue-500/30"
+                className="w-full bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium py-2.5 rounded-lg transition-all shadow-lg shadow-blue-500/30"
               >
                 Continue
               </button>
@@ -256,36 +255,7 @@ export default function Register() {
                 </div>
               </div>
 
-              <div className="mt-6 space-y-3">
-                <div className="flex justify-center">
-                  <GoogleLogin
-                    onSuccess={async (credentialResponse) => {
-                      const data = await loginWithGoogle(
-                        credentialResponse.credential,
-                      );
-                      if (data.error) {
-                        setServerError(data.error);
-                        return;
-                      }
-                      window.location.href = "/";
-                    }}
-                    width={360}
-                    theme="outline"
-                    text="continue_with"
-                    onError={() => {
-                      setServerError("Google login failed");
-                    }}
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors text-sm font-medium text-slate-700"
-                >
-                  <Github className="w-5 h-5" />
-                  Continue with GitHub
-                </button>
-              </div>
+              <SocialLogin setServerError={setServerError} />
             </div>
 
             <div className="mt-6">
