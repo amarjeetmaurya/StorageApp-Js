@@ -10,7 +10,7 @@ const PublicOnlyRoute = ({ children }) => {
   }
 
   if (isAuth === true) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/view" replace />;
   }
 
   return children;

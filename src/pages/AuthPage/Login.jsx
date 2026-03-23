@@ -83,7 +83,7 @@ export default function Login() {
       // setCanResend(false);
       setIsSuccess(true);
       setTimeout(() => {
-        window.location.href = "/";
+        navigate("/view");
       }, 1500);
     } catch (error) {
       console.error(error);
